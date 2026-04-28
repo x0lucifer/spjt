@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Cart</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<h1>Your Order</h1>
+
+<div id="cart"></div>
+
+<h2>Total: $<span id="total">0</span></h2>
+<h3 id="orderStatus"></h3>
+
+<button onclick="pay()">Pay Now</button>
+
+<p id="status"></p>
+<button onclick="goBack()">Add More Items</button>
+<button onclick="goHome()">Back to Menu</button>
+<script>
+  function goBack() {
+    window.location.href = "index.html";
+  }
+
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  function renderCart() {
+
+    let html = "";
+    let total = 0;
+
+    cart.forEach((item, index) => {
+
+      total += item.price;
+
+      html += `
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span>${item.name} - $${item.price}</span>
+
+                <div>
+                    <button onclick="removeItem(${index})">Delete</button>
+                </div>
+            </div>
+        `;
+    });
+
+    document.getElementById("cart").innerHTML = html;
+    document.getElementById("total").innerText = total;
+  }
+
+  function removeItem(index) {
+    cart.splice(index, 1);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    renderCart();
+  }
+
+  function pay() {
+    document.getElementById("status").innerText =
+            "Order placed! Delivery in 20 minutes";
+
+    localStorage.removeItem("cart");
+    cart = [];
+    renderCart();
+  }
+
+  renderCart();
+ // loyalty bvonus system
+  let user = JSON.parse(localStorage.getItem("user"));
+
+  user.loyaltyPoints = (user.loyaltyPoints || 0) + 10;
+
+  localStorage.setItem("user", JSON.stringify(user));
+
+  function goHome() {
+    window.location.href = "index.html";
+  }
+</script>
+
+</body>
+</html>

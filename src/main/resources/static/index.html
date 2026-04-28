@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>VGTU Restaurant</title>
+  <link rel="stylesheet" href="style.css?v=20">
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div id="userInfo" style="padding:10px;"></div>
+<div class="navbar">
+  <div class="logo-area">
+    <img src="/images/logo.png">
+    <span>VGTU Restaurant</span>
+  </div>
+
+  <button id="authBtn"></button>
+  <button onclick="goToCart()">Cart</button>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Delicious Food Delivered</h1>
+  <p>Order your favorite meals easily</p>
+</div>
+
+<!-- MENU -->
+<div class="menu">
+  <h2>Menu</h2>
+  <div id="dishes" class="grid"></div>
+</div>
+
+
+<!-- reviews -->
+<div class="reviews">
+  <h2>Reviews</h2>
+
+  <p>"Amazing pizza" - Alex</p>
+  <p>"Fast delivery" - John</p>
+  <p>"Best food ever" - Sara</p>
+
+</div>
+
+<!-- LOGIN MODAL -->
+<div id="loginModal" class="modal">
+  <div class="modal-box">
+
+    <h2>Login</h2>
+
+    <input id="username" placeholder="Username">
+    <input id="password" type="password" placeholder="Password">
+    <div style="display:flex; gap:10px;">
+
+    <button onclick="login()">Login</button>
+    <button onclick="closeLogin()">Close</button>
+    <button onclick="goRegister()">Register</button>
+
+    </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+
+  function goRegister() {
+    window.location.href = "register.html";
+  }
+  function goToCart() {
+    window.location.href = "cart.html";
+  }
+  const user = JSON.parse(localStorage.getItem("user"));
+
+  const btn = document.getElementById("authBtn");
+
+  if (user) {
+    btn.innerText = "Logout";
+    btn.onclick = logout;
+
+    document.getElementById("userInfo").innerText =
+            "Logged in as " + user.username;
+  } else {
+    btn.innerText = "Login";
+    btn.onclick = openLogin;
+  }
+
+  function logout() {
+    localStorage.removeItem("user");
+    location.reload();
+  }
+
+  window.onload = function () {
+    loadDishes();
+  };
+
+  function loadDishes() {
+
+    fetch("/dishes")
+            .then(res => res.json())
+            .then(data => {
+
+              let html = "";
+
+              data.forEach(d => {
+
+                let image = "images/bg.jpg";
+
+                if (d.name.toLowerCase() === "paella") {
+                  image = "images/paella.jpg";
+                }
+
+                if (d.name.toLowerCase() === "pizza") {
+                  image = "images/pizza.jpg";
+                }
+
+                html += `
+    <div class="card">
+        <img src="${image}">
+        <h3>${d.name}</h3>
+        <p>${d.description}</p>
+        <p class="price">$${d.price}</p>
+
+        <button onclick="addToCart('${d.name}', ${d.price})">
+            Order
+        </button>
+    </div>
+
+
+`;
+              });
+
+              document.getElementById("dishes").innerHTML = html;
+            })
+            .catch(err => console.error(err));
+  }
+
+  function order(id) {
+    fetch("/orders", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        dishId: id
+      })
+    })
+            .then(() => {
+              const msg = document.createElement("div");
+              msg.innerText = "Order placed!";
+              msg.style.position = "fixed";
+              msg.style.bottom = "20px";
+              msg.style.right = "20px";
+              msg.style.background = "#e6b85c";
+              msg.style.color = "black";
+              msg.style.padding = "10px 15px";
+              msg.style.borderRadius = "6px";
+
+              document.body.appendChild(msg);
+
+              setTimeout(() => msg.remove(), 2000);
+            })
+            .catch(err => console.error(err));
+  }
+  function login() {
+
+    fetch("/auth/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        username: document.getElementById("username").value,
+        password: document.getElementById("password").value
+      })
+    })
+            .then(res => res.json())
+            .then(user => {
+
+              localStorage.setItem("user", JSON.stringify(user));
+
+              if (user.role === "CUSTOMER") {
+                window.location.href = "index.html";
+              } else {
+                alert("Use desktop app for this role");
+              }
+            });
+  }
+  function openLogin() {
+    document.getElementById("loginModal").style.display = "flex";
+  }
+
+  function closeLogin() {
+    document.getElementById("loginModal").style.display = "none";
+  }
+  function addToCart(name, price) {
+
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    cart.push({name, price});
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    function showMessage(text) {
+      const msg = document.createElement("div");
+
+      msg.innerText = text;
+      msg.style.position = "fixed";
+      msg.style.bottom = "20px";
+      msg.style.right = "20px";
+      msg.style.background = "#e6b85c";
+      msg.style.color = "black";
+      msg.style.padding = "10px 15px";
+      msg.style.borderRadius = "6px";
+
+      document.body.appendChild(msg);
+
+      setTimeout(() => msg.remove(), 2000);
+    }
+      showMessage("Added to cart");
+
+  }
+  let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+  if (orders.length > 0) {
+    let last = orders[orders.length - 1];
+    document.getElementById("orderStatus").innerText =
+            "Order Status: " + last.status;
+  }
+  // to show the points in main page
+  if (user) {
+    document.getElementById("userInfo").innerText =
+            "Logged in as " + user.username +
+            " | Points: " + (user.loyaltyPoints || 0);
+  }
+</script>
+
+</body>
+</html>

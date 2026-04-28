@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Register</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<h1>Register</h1>
+
+<div class="modal-box">
+
+  <input id="username" placeholder="Username">
+  <input id="password" type="password" placeholder="Password">
+  <input id="email" placeholder="Email">
+
+  <select id="role">
+    <option value="CUSTOMER">Customer</option>
+    <option value="DRIVER">Driver</option>
+  </select>
+
+  <button onclick="register()">Register</button>
+  <button onclick="goLogin()">Back to Login</button>
+
+</div>
+
+<script>
+
+  function register() {
+
+    fetch("/auth/register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        username: document.getElementById("username").value,
+        password: document.getElementById("password").value,
+        email: document.getElementById("email").value,
+        role: document.getElementById("role").value
+      })
+    })
+            .then(res => res.text())
+            .then(data => {
+              alert("Registered successfully");
+              window.location.href = "index.html";
+            })
+            .catch(err => console.error(err));
+  }
+
+  function goLogin() {
+    window.location.href = "index.html";
+  }
+
+</script>
+
+</body>
+</html>

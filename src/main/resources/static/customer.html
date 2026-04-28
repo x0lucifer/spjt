@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<h1>My Orders</h1>
+
+<div id="cart"></div>
+
+<h2>Total: $<span id="total">0</span></h2>
+
+<button onclick="pay()">Pay</button>
+
+<script>
+
+    let cart = [];
+    let total = 0;
+
+    function addToCart(name, price) {
+        cart.push({name, price});
+        total += price;
+
+        renderCart();
+    }
+
+    function renderCart() {
+
+        let html = "";
+
+        cart.forEach(item => {
+            html += `<p>${item.name} - $${item.price}</p>`;
+        });
+
+        document.getElementById("cart").innerHTML = html;
+        document.getElementById("total").innerText = total;
+    }
+
+    function pay() {
+
+        let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+        orders.push({
+            items: cart,
+            status: "Pending"
+        });
+
+        localStorage.setItem("orders", JSON.stringify(orders));
+
+        document.getElementById("status").innerText =
+            "Order placed. Waiting for driver.";
+
+        localStorage.removeItem("cart");
+        cart = [];
+        renderCart();
+    }
+
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Driver</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<h1>Driver Panel</h1>
+
+<div id="orders"></div>
+
+<script>
+
+  let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+  function renderOrders() {
+
+    let html = "";
+
+    orders.forEach((order, index) => {
+
+      html += `
+            <div style="margin-bottom:20px; padding:10px; background:#1c1c1c;">
+                <p>Status: ${order.status}</p>
+
+                <button onclick="claim(${index})">Claim</button>
+                <button onclick="ship(${index})">Mark Shipped</button>
+            </div>
+        `;
+    });
+
+    document.getElementById("orders").innerHTML = html;
+  }
+
+  function claim(i) {
+    orders[i].status = "Driver Assigned";
+    update();
+  }
+
+  function ship(i) {
+    orders[i].status = "Shipped";
+    update();
+  }
+
+  function update() {
+    localStorage.setItem("orders", JSON.stringify(orders));
+    renderOrders();
+  }
+
+  renderOrders();
+
+</script>
+
+</body>
+</html>
